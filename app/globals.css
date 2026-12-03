@@ -168,8 +168,10 @@ dd { margin: 0; font-weight: 600; word-break: break-word; }
 .statusPill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 700; letter-spacing: .02em; }
 .statusPill.open { background: rgba(22, 163, 74, .2); color: #86efac; border: 1px solid #16a34a; }
 .statusPill.closed { background: rgba(220, 38, 38, .2); color: #fca5a5; border: 1px solid #dc2626; }
+.statusPill.wip { background: rgba(245, 158, 11, .2); color: #fde68a; border: 1px solid var(--accent); }
 .btn.danger { background: var(--err); color: #fff; }
 .btn.okBtn { background: var(--ok); color: #fff; }
+.btn.infoBtn { background: #2563eb; color: #fff; }
 .confirmBox { width: 100%; max-width: 420px; background: #334155; border: 1px solid #475569; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .confirmBox p { margin: 0; font-size: .9rem; color: #f8fafc; }
 .confirmActions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -178,8 +180,26 @@ dd { margin: 0; font-weight: 600; word-break: break-word; }
 .statsActions { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 520px; }
 .statsActionRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .statsActions .btn { padding: 8px 14px; font-size: .85rem; min-width: 0; white-space: nowrap; }
-.assocToolbar { width: 100%; max-width: 1000px; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+.assocToolbar { width: 100%; max-width: 1000px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.assocToolbarGroup { display: flex; flex-wrap: wrap; gap: 8px; }
+.assocToolbarRight { margin-left: auto; }
 .assocToolbar .btnSmall { padding: 8px 16px; }
+.wipCard {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 16px;
+  background: #334155;
+  border: 1px solid #475569;
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.wipCard h2 { margin: 4px 0 0; font-size: 1.35rem; color: var(--text); }
+.wipText { margin: 0 0 8px; color: #cbd5e1; font-size: .95rem; line-height: 1.5; max-width: 440px; }
 .actionsCell { white-space: nowrap; text-align: center; }
 .actionsWrap { display: inline-flex; align-items: center; gap: 4px; }
 .iconBtn {

@@ -258,7 +258,15 @@ function buildPayload(f: PersonFormFields, uppercaseAll: boolean) {
   };
 }
 
-export default function AssociatesPage({ code, onBack }: { code: string; onBack: () => void }) {
+export default function AssociatesPage({
+  code,
+  onBack,
+  onConsistencyCheck,
+}: {
+  code: string;
+  onBack: () => void;
+  onConsistencyCheck: () => void;
+}) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [closed, setClosed] = useState(false);
   const [err, setErr] = useState("");
@@ -684,34 +692,44 @@ export default function AssociatesPage({ code, onBack }: { code: string; onBack:
           <button className="btn btnSmall" onClick={onBack}>Torna alle statistiche</button>
         </div>
         <div className="assocToolbar">
+          <div className="assocToolbarGroup">
+            <button
+              type="button"
+              className="btn btnSmall okBtn"
+              disabled={busy || modal !== null || !rows}
+              onClick={() => {
+                resetFormUi();
+                setModal({ m: "createSocio", form: emptyForm("Socio") });
+              }}
+            >
+              Aggiungi Socio
+            </button>
+            <button
+              type="button"
+              className="btn btnSmall okBtn"
+              disabled={busy || modal !== null || !rows}
+              onClick={() => {
+                resetFormUi();
+                setModal({
+                  m: "createTutor",
+                  search: "",
+                  selectedRowNumbers: [],
+                  adultSearch: "",
+                  selectedAdultRow: null,
+                  form: emptyForm("Tutore"),
+                });
+              }}
+            >
+              Aggiungi Tutore
+            </button>
+          </div>
           <button
             type="button"
-            className="btn btnSmall okBtn"
-            disabled={busy || modal !== null || !rows}
-            onClick={() => {
-              resetFormUi();
-              setModal({ m: "createSocio", form: emptyForm("Socio") });
-            }}
+            className="btn btnSmall infoBtn assocToolbarRight"
+            disabled={busy || modal !== null}
+            onClick={onConsistencyCheck}
           >
-            Aggiungi Socio
-          </button>
-          <button
-            type="button"
-            className="btn btnSmall okBtn"
-            disabled={busy || modal !== null || !rows}
-            onClick={() => {
-              resetFormUi();
-              setModal({
-                m: "createTutor",
-                search: "",
-                selectedRowNumbers: [],
-                adultSearch: "",
-                selectedAdultRow: null,
-                form: emptyForm("Tutore"),
-              });
-            }}
-          >
-            Aggiungi Tutore
+            Check Coerenza
           </button>
         </div>
         {err && <p className="sub" style={{ color: "#fca5a5" }}>{err}</p>}

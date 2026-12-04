@@ -541,7 +541,7 @@ describe("gestione associati", () => {
     expect(rowsAfter.find((r) => r.nome === "Anna")?.codiceSocio).toBe("1");
   });
 
-  it("updateAssociate propaga le modifiche (anche Votante) alle altre righe dello stesso nominativo preservando Tipo, Adulto-Giovane e Codice Socio", async () => {
+  it("updateAssociate propaga le modifiche anagrafiche (ma NON Votante) alle altre righe dello stesso nominativo preservando Tipo, Adulto-Giovane e Codice Socio", async () => {
     const baseExtra = {
       cognome: "Verdi",
       nome: "Paolo",
@@ -553,14 +553,14 @@ describe("gestione associati", () => {
       email: "",
       dataDeliberaAmmissione: "2023-10-01",
       presente: false,
-      votante: false,
+      votante: true,
       id: "",
       timestamp: "",
     };
     const store = new MockSheetStore([
       ...fakeRows(),
-      { ...baseExtra, rowNumber: 8, codiceSocio: "10", tipo: "Tutore" },
-      { ...baseExtra, rowNumber: 9, codiceSocio: "11", tipo: "Tutore" },
+      { ...baseExtra, rowNumber: 8, codiceSocio: "10", tipo: "Tutore", votante: false },
+      { ...baseExtra, rowNumber: 9, codiceSocio: "11", tipo: "Tutore", votante: true },
     ]);
     const list = await listAssociates(store);
     const paoloSocio = list.rows.find((r) => r.nome === "Paolo" && r.tipo === "Socio")!;
@@ -587,7 +587,8 @@ describe("gestione associati", () => {
         { rowNumber: 8, codiceSocio: "10", tipo: "Tutore" },
         { rowNumber: 9, codiceSocio: "11", tipo: "Tutore" },
       ]);
-      expect(preview.propagatedFields.sort()).toEqual(["Cellulare", "Cognome", "Email", "Nome", "Votante"].sort());
+      // Votante NON deve mai propagarsi alle altre righe
+      expect(preview.propagatedFields.sort()).toEqual(["Cellulare", "Cognome", "Email", "Nome"].sort());
     }
 
     const done = await updateAssociate(store, paoloSocio.rowNumber, paoloSocio.fingerprint, editPayload, true);
@@ -627,7 +628,53 @@ describe("gestione associati", () => {
       nome: "PAOLO",
       cellulare: "3337776655",
       email: "nuova.paolo@example.com",
+      votante: true, // invariato anche se su Socio Adulto è diventato false
+    });
+  });
+
+  it("updateAssociate consente di assegnare un Codice Socio solo a un Tutore originariamente privo di codice", async () => {
+    const store = new MockSheetStore([
+      ...fakeRows(),
+      {
+        rowNumber: 8,
+        codiceSocio: "",
+        cognome: "Neri",
+        nome: "Elena",
+        tipo: "Tutore",
+        adultoGiovane: "",
+        codiceFiscale: "",
+        dataNascita: "1982-04-10",
+        luogoNascita: "Milano",
+        cellulare: "",
+        email: "",
+        dataDeliberaAmmissione: null,
+        presente: false,
+        votante: true,
+        id: "",
+        timestamp: "",
+      },
+    ]);
+    const list = await listAssociates(store);
+    const elenaRow = list.rows.find((r) => r.nome === "Elena")!;
+
+    // Può togliere il voto lasciando codice vuoto (o assegnarlo insieme)
+    const assigned = await updateAssociate(store, elenaRow.rowNumber, elenaRow.fingerprint, {
+      codiceSocio: "001",
+      cognome: "Neri",
+      nome: "Elena",
+      adultoGiovane: "",
+      codiceFiscale: "",
+      dataNascita: "10/04/1982",
+      luogoNascita: "Milano",
+      cellulare: "",
+      email: "",
+      dataDeliberaAmmissione: "",
       votante: false,
     });
+    expect(assigned.status).toBe("ok");
+    if (assigned.status === "ok") {
+      expect(assigned.detail.codiceSocio).toBe("1");
+      expect(assigned.detail.votante).toBe(false);
+    }
   });
 });

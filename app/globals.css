@@ -168,7 +168,6 @@ dd { margin: 0; font-weight: 600; word-break: break-word; }
 .statusPill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 700; letter-spacing: .02em; }
 .statusPill.open { background: rgba(22, 163, 74, .2); color: #86efac; border: 1px solid #16a34a; }
 .statusPill.closed { background: rgba(220, 38, 38, .2); color: #fca5a5; border: 1px solid #dc2626; }
-.statusPill.wip { background: rgba(245, 158, 11, .2); color: #fde68a; border: 1px solid var(--accent); }
 .btn.danger { background: var(--err); color: #fff; }
 .btn.okBtn { background: var(--ok); color: #fff; }
 .btn.infoBtn { background: #2563eb; color: #fff; }
@@ -184,22 +183,27 @@ dd { margin: 0; font-weight: 600; word-break: break-word; }
 .assocToolbarGroup { display: flex; flex-wrap: wrap; gap: 8px; }
 .assocToolbarRight { margin-left: auto; }
 .assocToolbar .btnSmall { padding: 8px 16px; }
-.wipCard {
+.consistencyFilter { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: #cbd5e1; font-weight: 600; }
+.consistencySelect { padding: 7px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: .85rem; max-width: 100%; }
+.consistencyOk {
   width: 100%;
   max-width: 560px;
-  margin-top: 16px;
-  background: #334155;
-  border: 1px solid #475569;
+  margin-top: 12px;
+  background: rgba(22, 163, 74, .14);
+  border: 1px solid #16a34a;
   border-radius: 16px;
-  padding: 28px 24px;
+  padding: 24px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   text-align: center;
 }
-.wipCard h2 { margin: 4px 0 0; font-size: 1.35rem; color: var(--text); }
-.wipText { margin: 0 0 8px; color: #cbd5e1; font-size: .95rem; line-height: 1.5; max-width: 440px; }
+.consistencyOk h2 { margin: 4px 0 0; font-size: 1.3rem; color: #86efac; }
+.consistencyOk p { margin: 0; color: #e2e8f0; font-size: .95rem; line-height: 1.5; max-width: 440px; }
+.commentCell { min-width: 260px; }
+.issueList { margin: 0; padding-left: 16px; color: #fde68a; font-size: .84rem; line-height: 1.45; }
+.issueList li + li { margin-top: 4px; }
 .actionsCell { white-space: nowrap; text-align: center; }
 .actionsWrap { display: inline-flex; align-items: center; gap: 4px; }
 .iconBtn {

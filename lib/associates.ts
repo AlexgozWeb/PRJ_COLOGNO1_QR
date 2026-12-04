@@ -97,12 +97,12 @@ function fmtDate(iso: string | null | undefined): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
 }
 
-function normalizeNumericCode(code: string): string {
+export function normalizeNumericCode(code: string): string {
   const s = code.trim();
   return /^\d{1,15}$/.test(s) ? String(Number(s)) : s;
 }
 
-function sameNumericCode(a: string, b: string): boolean {
+export function sameNumericCode(a: string, b: string): boolean {
   return normalizeNumericCode(a) === normalizeNumericCode(b);
 }
 
@@ -157,7 +157,6 @@ const PROPAGATABLE_FIELDS: PropagatableField[] = [
     changed: (b, n) => toIsoDate(b.dataDeliberaAmmissione) !== toIsoDate(n.dataDeliberaAmmissione),
     apply: (d, n) => { d.dataDeliberaAmmissione = n.dataDeliberaAmmissione; },
   },
-  { label: "Votante", changed: (b, n) => b.votante !== n.votante, apply: (d, n) => { d.votante = n.votante; } },
 ];
 
 /** Impronta dei campi anagrafici della riga per rilevare shift o modifiche concorrenti senza bloccarsi sulle spunte presenza. */
@@ -243,6 +242,7 @@ function validateItalianDate(
 
 interface CommonFieldOpts {
   requireCodice: boolean;
+  optionalCodice?: boolean;
   existingCodiceSocio?: string;
   existingTipo: string;
   existingAdultoGiovane?: string;
@@ -259,8 +259,15 @@ function validateCommonFields(
   const errors: Record<string, string> = {};
   const str = (k: string) => (typeof b[k] === "string" ? (b[k] as string).trim() : "");
 
-  const codiceSocio = opts.requireCodice ? str("codiceSocio") : (opts.existingCodiceSocio ?? "");
+  const rawCodice = str("codiceSocio");
+  const codiceSocio = opts.requireCodice
+    ? rawCodice
+    : opts.optionalCodice
+      ? rawCodice
+      : (opts.existingCodiceSocio ?? "");
   if (opts.requireCodice && !/^\d{1,15}$/.test(codiceSocio)) {
+    errors.codiceSocio = "Solo cifre numeriche (max 15).";
+  } else if (opts.optionalCodice && codiceSocio && !/^\d{1,15}$/.test(codiceSocio)) {
     errors.codiceSocio = "Solo cifre numeriche (max 15).";
   }
 
@@ -347,7 +354,7 @@ function validateCommonFields(
   };
 }
 
-/** Valida e normalizza tutti i campi editabili dell'associato; preserva Tipo (e Codice Socio / Adulto-Giovane sui non Soci). */
+/** Valida e normalizza tutti i campi editabili dell'associato; preserva Tipo (e Adulto-Giovane sui non Soci; Codice Socio sui Tutori che lo hanno già). */
 export function validateAssociateUpdate(
   raw: unknown,
   existingTipo: string,
@@ -355,8 +362,10 @@ export function validateAssociateUpdate(
   existingCodiceSocio = "",
 ): { ok: true; data: RowUpdate } | { ok: false; errors: Record<string, string> } {
   const isSocio = normalizeText(existingTipo) === "SOCIO";
+  const allowOptionalCodice = !isSocio && !existingCodiceSocio.trim();
   return validateCommonFields(raw, {
     requireCodice: isSocio,
+    optionalCodice: allowOptionalCodice,
     existingCodiceSocio,
     existingTipo,
     existingAdultoGiovane,
@@ -479,7 +488,7 @@ export async function updateAssociate(
       if (dupSocio) {
         return { status: "duplicate", message: `Esiste già un Socio con Codice Socio ${newCode}.` };
       }
-    } else if (targetTipoNorm === "TUTORE") {
+    } else if (targetTipoNorm === "TUTORE" && newCode !== "") {
       const newIso = toIsoDate(parsed.data.dataNascita);
       const newNomeNorm = normalizeText(parsed.data.nome);
       const newCognomeNorm = normalizeText(parsed.data.cognome);

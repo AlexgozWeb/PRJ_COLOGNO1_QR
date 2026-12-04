@@ -169,7 +169,7 @@ export default function App() {
         onConsistencyCheck={() => setStep({ s: "consistencyCheck" })}
       />
     );
-  if (step.s === "consistencyCheck") return <ConsistencyCheckPage onBack={() => setStep({ s: "associates" })} />;
+  if (step.s === "consistencyCheck") return <ConsistencyCheckPage code={code} onBack={() => setStep({ s: "associates" })} />;
   return (
     <>
       <main className={`screen${overlay ? " blur" : ""}`}>

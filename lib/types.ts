@@ -73,3 +73,52 @@ export interface SheetStore {
   setRegistrationsClosed(closed: boolean): Promise<void>;
   setAssemblyInfo(info: AssemblyInfo): Promise<void>;
 }
+
+export type ConsistencyIssueCode =
+  | "MISSING_SOCIO_CODE"
+  | "MINOR_WITHOUT_TUTOR"
+  | "TUTOR_VOTING"
+  | "TUTOR_NO_MINOR_SOCIO"
+  | "TUTOR_LINKED_TO_MAJOR"
+  | "TUTOR_LINKED_TO_ADULT";
+
+export const CONSISTENCY_LABELS: Record<ConsistencyIssueCode, string> = {
+  MISSING_SOCIO_CODE: "Privo di Codice Socio",
+  MINOR_WITHOUT_TUTOR: "Socio minorenne privo di tutori",
+  TUTOR_VOTING: "Tutore con diritto di voto",
+  TUTOR_NO_MINOR_SOCIO: "Tutore senza socio minorenne",
+  TUTOR_LINKED_TO_MAJOR: "Tutore associato a socio maggiorenne",
+  TUTOR_LINKED_TO_ADULT: "Tutore associato a socio Adulto",
+};
+
+export interface ConsistencyIssue {
+  code: ConsistencyIssueCode;
+  label: string;
+  message: string;
+}
+
+export interface ConsistencyRow {
+  rowNumber: number;
+  fingerprint: string;
+  codiceSocio: string;
+  nome: string;
+  cognome: string;
+  dataNascita: string; // GG/MM/AAAA
+  luogoNascita: string;
+  tipo: string;
+  adultoGiovane: string;
+  votante: boolean;
+  issues: ConsistencyIssue[];
+}
+
+export interface ConsistencyAnalysis {
+  rows: ConsistencyRow[];
+  totalChecked: number;
+  assemblyDate: string; // GG/MM/AAAA
+  countsByCode: Record<ConsistencyIssueCode, number>;
+}
+
+export interface ConsistencyReport extends ConsistencyAnalysis {
+  aggiornato: string;
+  registrationsClosed: boolean;
+}
